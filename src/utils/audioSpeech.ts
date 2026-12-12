@@ -292,6 +292,36 @@ export function useTurkishSpeech() {
         }
       };
 
+      // APK içinde /api/tts sunucusu bulunmayabilir; Android TTS motoruna düş.
+      const playDeviceSpeech = () => {
+        if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+          setIsSpeaking(false);
+          setTtsWarning('Bu cihazda sesli okuma motoru bulunamadı. Android Metin Okuma ayarlarından Türkçe ses verisini yükleyin.');
+          return;
+        }
+        try {
+          const synth = window.speechSynthesis;
+          synth.cancel();
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = lang;
+          utterance.rate = rate;
+          utterance.pitch = 1;
+          utterance.volume = 1;
+          const voice = synth.getVoices().find(v => v.lang.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()));
+          if (voice) utterance.voice = voice;
+          utterance.onstart = () => { setIsSpeaking(true); setTtsWarning(null); };
+          utterance.onend = () => setIsSpeaking(false);
+          utterance.onerror = () => {
+            setIsSpeaking(false);
+            setTtsWarning('Android Türkçe ses motoru çalışmadı. Ayarlar > Metin Okuma bölümünden Türkçe ses paketini yükleyin.');
+          };
+          synth.speak(utterance);
+        } catch {
+          setIsSpeaking(false);
+          setTtsWarning('Cihazın sesli okuma motoru başlatılamadı.');
+        }
+      };
+
       const cached = clientTtsAudioCache.get(cacheKey);
       if (cached) {
         playDataUri(cached);
@@ -299,7 +329,7 @@ export function useTurkishSpeech() {
       }
 
       if (typeof navigator !== 'undefined' && !navigator.onLine) {
-        setTtsWarning('TV cihazında yerleşik Türkçe ses paketi yok; sesli okuma için internet bağlantısı gerekir.');
+        playDeviceSpeech();
         return;
       }
 
@@ -316,15 +346,14 @@ export function useTurkishSpeech() {
         });
 
         if (!res.ok) {
-          setIsSpeaking(false);
-          setTtsWarning('TV ses servisi şu an kullanılamıyor.');
+          playDeviceSpeech();
           return;
         }
 
         const data = (await res.json()) as { audioBase64?: string; mimeType?: string };
         if (controller.signal.aborted) return;
         if (!data.audioBase64) {
-          setIsSpeaking(false);
+          playDeviceSpeech();
           return;
         }
 
@@ -337,8 +366,7 @@ export function useTurkishSpeech() {
         playDataUri(dataUri);
       } catch (err) {
         if ((err as { name?: string })?.name !== 'AbortError') {
-          setIsSpeaking(false);
-          setTtsWarning('Sesli okuma sunucusuna ulaşılamadı.');
+          playDeviceSpeech();
         }
       }
     },
