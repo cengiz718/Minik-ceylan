@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
+import { TextToSpeech } from '@capacitor-community/text-to-speech';
 
 // Lightweight Web Audio API Synthesizer (Zero external assets, instant low-RAM playback)
 let sharedAudioCtx: AudioContext | null = null;
@@ -236,6 +238,9 @@ export function useTurkishSpeech() {
     pendingBlockedRef.current = null;
     currentUtteranceRef.current = null;
     stopAudioElement();
+    if (Capacitor.isNativePlatform()) {
+      void TextToSpeech.stop().catch(() => undefined);
+    }
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       try {
         window.speechSynthesis.cancel();
@@ -380,6 +385,30 @@ export function useTurkishSpeech() {
       lastSpokenRef.current = { text: cleanText, lang: langOverride, rate: rateOverride };
       setHasLastSpoken(true);
       stopAudioElement();
+
+      // Android APK / Android TV: use the native Android TextToSpeech engine.
+      // This avoids depending on a remote /api/tts endpoint or WebView speech support.
+      if (Capacitor.isNativePlatform()) {
+        const lang = langOverride?.toLowerCase().startsWith('en') ? 'en-US' : 'tr-TR';
+        const rate = Math.max(0.65, Math.min(1.4, rateOverride ?? speechRate));
+        setIsSpeaking(true);
+        setTtsWarning(null);
+        void TextToSpeech.speak({
+          text: cleanText,
+          lang,
+          rate,
+          pitch: 1,
+          volume: 1,
+          category: 'ambient',
+          queueStrategy: 0,
+        }).then(() => {
+          setIsSpeaking(false);
+        }).catch(() => {
+          setIsSpeaking(false);
+          setTtsWarning('Android ses motoru başlatılamadı. Cihaz ayarlarından Google Metin Okuma motorunu ve Türkçe ses paketini etkinleştirin.');
+        });
+        return;
+      }
 
       if (speakTimerRef.current) {
         window.clearTimeout(speakTimerRef.current);
