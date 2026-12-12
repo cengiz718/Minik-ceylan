@@ -506,7 +506,7 @@ export default function App() {
             onSelectAgeGroup={handleSelectAgeGroup}
             onSpeakWelcome={() =>
               speak(
-                'Minik Ceylan eğitim platformuna hoş geldin! Yapımcı Mehmet Cengiz Akdağ. Okuma, renkli heceleme, matematik, BİLSEM, okul öncesi, bilim, İngilizce, İslami eğitim ve 50 eğlenceli oyundan istediğini seçebilirsin.'
+                'Minik Ceylan eğitim platformuna hoş geldin! Yapımcı Mehmet Cengiz Akdağ. Okuma, renkli heceleme, matematik, BİLSEM, okul öncesi, bilim, İngilizce, İslami eğitim ve 133 eğlenceli etkinlikten istediğini seçebilirsin.'
               )
             }
             onSpeakText={speak}
