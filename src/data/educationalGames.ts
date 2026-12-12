@@ -9,7 +9,7 @@ export type GameCategoryFilter =
   | 'Matematik & Ritmik'
   | 'Zeka & Hafıza'
   | 'Sanat, Müzik & Keşif'
-  | 'Kur'an Harfleri & Hat';
+  | "Kur'an Harfleri & Hat";
 
 export type GameEngineKind =
   | 'memory-scene'
