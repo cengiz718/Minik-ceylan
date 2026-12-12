@@ -289,6 +289,8 @@ export const GamePlayArena: React.FC<GamePlayArenaProps> = ({
   // --- 18. PIANO ---
   const [pianoGoal, setPianoGoal] = useState<number[]>([0, 2, 4]);
   const [pianoStep, setPianoStep] = useState(0);
+  const [puzzlePlaced, setPuzzlePlaced] = useState<(number|null)[]>([]);
+  const [puzzleSelected, setPuzzleSelected] = useState<number|null>(null);
 
   // Initialize game on mount or game switch
   useEffect(() => {
@@ -314,9 +316,12 @@ export const GamePlayArena: React.FC<GamePlayArenaProps> = ({
       setMazePos({ r: 0, c: 0 });
       setMazeWon(false);
     } else if (game.engine === 'canvas-draw') {
-      setTraceChar(game.canvasMode === 'numbers' ? '1' : game.canvasMode === 'free' ? '' : 'A');
+      setTraceChar(game.canvasMode === 'numbers' ? '1' : game.canvasMode === 'free' ? '' : game.canvasMode === 'arabic' ? 'ا' : 'A');
       const cvs = canvasRef.current;
       if (cvs) cvs.getContext('2d')?.clearRect(0, 0, cvs.width, cvs.height);
+    } else if (game.engine === 'jigsaw-puzzle') {
+      setPuzzlePlaced(Array((game.puzzleConfig?.pieces || []).length).fill(null));
+      setPuzzleSelected(null);
     } else if (game.engine === 'pixel-painter') {
       setPixelGrid(Array(64).fill('#FFFFFF'));
     } else if (game.engine === 'hanoi-towers') {
@@ -427,7 +432,7 @@ export const GamePlayArena: React.FC<GamePlayArenaProps> = ({
             className="tv-focusable aero-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 text-slate-800 text-sm font-bold hover:bg-slate-200 min-h-[44px]"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>50 Oyun Listesi</span>
+            <span>153 Etkinlik Listesi</span>
           </button>
           <div>
             <div className="text-xs font-bold text-blue-700">
@@ -1474,6 +1479,8 @@ export const GamePlayArena: React.FC<GamePlayArenaProps> = ({
                   ? ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']
                   : game.canvasMode === 'free'
                   ? []
+                  : game.canvasMode === 'arabic'
+                  ? ['ا','ب','ت','ث','ج','ح','خ','د','ذ','ر','ز','س','ش','ص','ض','ط','ظ','ع','غ','ف','ق','ك','ل','م','ن','ه','و','ي']
                   : ['A', 'B', 'C', 'E', 'K', 'L', 'M', 'O', 'S', 'T']
                 ).map((ch) => (
                   <button
@@ -1526,7 +1533,7 @@ export const GamePlayArena: React.FC<GamePlayArenaProps> = ({
             </div>
             <div className="relative w-full max-w-xl mx-auto h-64 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-300 overflow-hidden touch-none">
               {traceChar && (
-                <div className="absolute inset-0 flex items-center justify-center font-display text-[140px] font-extrabold text-slate-200 select-none pointer-events-none">
+                <div className="absolute inset-0 flex items-center justify-center font-display text-[140px] font-extrabold text-emerald-200 select-none pointer-events-none">
                   {traceChar}
                 </div>
               )}
@@ -1541,6 +1548,30 @@ export const GamePlayArena: React.FC<GamePlayArenaProps> = ({
                 className="relative z-10 w-full h-full cursor-crosshair"
               />
             </div>
+          </div>
+        )}
+
+        {game.engine === 'jigsaw-puzzle' && game.puzzleConfig && (
+          <div className="space-y-4 max-w-xl mx-auto text-center">
+            <p className="font-bold text-slate-700">Önce bir parçaya, sonra yerleştirmek istediğin kutuya dokun. Resmi tamamla!</p>
+            <div className="grid grid-cols-2 gap-3">
+              {puzzlePlaced.map((piece,slot)=>(
+                <button key={slot} type="button" onClick={()=>{
+                  if(puzzleSelected===null)return;
+                  const next=[...puzzlePlaced];next[slot]=puzzleSelected;setPuzzlePlaced(next);setPuzzleSelected(null);
+                  if(next.every((v,i)=>v===game.puzzleConfig!.solution[i])) triggerWin('Harika! Yapbozu tamamladın!');
+                  else playTapPop(soundEffects);
+                }} className="tv-focusable aspect-square rounded-2xl border-4 border-dashed border-amber-300 bg-amber-50 flex items-center justify-center text-5xl">
+                  {piece===null?'🧩':game.puzzleConfig.pieces[piece]}
+                </button>
+              ))}
+            </div>
+            <div className="grid grid-cols-4 gap-2">
+              {game.puzzleConfig.pieces.map((piece,i)=>(
+                <button key={i} type="button" onClick={()=>setPuzzleSelected(i)} className={`tv-focusable rounded-xl border-2 p-3 text-3xl ${puzzleSelected===i?'border-blue-600 bg-blue-100':'border-slate-200 bg-white'}`}>{piece}</button>
+              ))}
+            </div>
+            <button type="button" onClick={()=>{setPuzzlePlaced(Array(game.puzzleConfig!.pieces.length).fill(null));setPuzzleSelected(null);}} className="tv-focusable px-4 py-2 rounded-xl bg-slate-100 font-bold">Yeniden başla</button>
           </div>
         )}
 
