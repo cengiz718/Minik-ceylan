@@ -48,6 +48,7 @@ const CATEGORIES: GameCategoryFilter[] = [
   'Matematik & Ritmik',
   'Zeka & Hafıza',
   'Sanat, Müzik & Keşif',
+  'Kur'an Harfleri & Hat',
 ];
 
 const QUICK_SHOWCASE: {
@@ -140,16 +141,16 @@ export const GamesHub: React.FC<GamesHubProps> = ({
             <div>
               <h1 className="font-display text-xl sm:text-2xl font-extrabold flex items-center gap-2">
                 <Trophy className="w-6 h-6 text-amber-300" />
-                <span>Eğitici Oyunlar (120 Gerçek Oyun)</span>
+                <span>Eğitici Oyunlar (153 Etkinlik)</span>
               </h1>
               <p className="text-xs text-sky-100 font-medium">
-                Gölge, hafıza, dikkat, hece, matematik, labirent ve uzamsal düşünme oyunları
+                Hayvanlar, meslekler, şekiller, yapboz, Kur'an harfleri, hafıza ve matematik oyunları
               </p>
             </div>
           </div>
 
           <div className="bg-white/95 text-amber-800 rounded-2xl px-3.5 py-1.5 font-display font-extrabold text-sm tabular-nums shadow-sm">
-            Tamamlanan: {completedIds.size}/120
+            Tamamlanan: {completedIds.size}/153
           </div>
         </div>
 
