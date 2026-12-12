@@ -48,7 +48,7 @@ const CATEGORIES: GameCategoryFilter[] = [
   'Matematik & Ritmik',
   'Zeka & Hafıza',
   'Sanat, Müzik & Keşif',
-  'Kur'an Harfleri & Hat',
+  "Kur'an Harfleri & Hat",
 ];
 
 const QUICK_SHOWCASE: {
