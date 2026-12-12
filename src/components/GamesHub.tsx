@@ -140,7 +140,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
             <div>
               <h1 className="font-display text-xl sm:text-2xl font-extrabold flex items-center gap-2">
                 <Trophy className="w-6 h-6 text-amber-300" />
-                <span>Eğitici Oyunlar (50 Gerçek Oyun)</span>
+                <span>Eğitici Oyunlar (120 Gerçek Oyun)</span>
               </h1>
               <p className="text-xs text-sky-100 font-medium">
                 Gölge, hafıza, dikkat, hece, matematik, labirent ve uzamsal düşünme oyunları
@@ -149,7 +149,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
           </div>
 
           <div className="bg-white/95 text-amber-800 rounded-2xl px-3.5 py-1.5 font-display font-extrabold text-sm tabular-nums shadow-sm">
-            Tamamlanan: {completedIds.size}/50
+            Tamamlanan: {completedIds.size}/120
           </div>
         </div>
 
