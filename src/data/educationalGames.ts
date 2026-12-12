@@ -8,7 +8,8 @@ export type GameCategoryFilter =
   | 'Türkçe & Okuma'
   | 'Matematik & Ritmik'
   | 'Zeka & Hafıza'
-  | 'Sanat, Müzik & Keşif';
+  | 'Sanat, Müzik & Keşif'
+  | 'Kur'an Harfleri & Hat';
 
 export type GameEngineKind =
   | 'memory-scene'
@@ -39,7 +40,8 @@ export type GameEngineKind =
   | 'piano-play'
   | 'sorting-game'
   | 'rhythmic-tap'
-  | 'shape-catch';
+  | 'shape-catch'
+  | 'jigsaw-puzzle';
 
 export interface QuizItem {
   prompt: string;
@@ -75,7 +77,8 @@ export interface EducationalGameDef {
     rightBin: string;
     items: { label: string; bin: 'left' | 'right' }[];
   };
-  canvasMode?: 'letters' | 'numbers' | 'free';
+  canvasMode?: 'letters' | 'numbers' | 'free' | 'arabic';
+  puzzleConfig?: { pieces: string[]; solution: number[]; image: string };
   rhythmConfig?: { step: number; reverse: boolean; count: number };
   shapeTarget?: ShapeKind;
 }
