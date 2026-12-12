@@ -1,5 +1,6 @@
 import { DifficultyLevel, ReportSubjectKey, SceneObjectKind, ShapeKind } from '../types/education';
 import { EXPANDED_EDUCATIONAL_GAMES } from './expandedEducationalGames';
+import { ADDITIONAL_EDUCATIONAL_GAMES } from './additionalEducationalGames';
 
 export type GameCategoryFilter =
   | 'Tümü'
@@ -926,4 +927,5 @@ export const EDUCATIONAL_GAMES: EducationalGameDef[] = [
     },
   },
   ...EXPANDED_EDUCATIONAL_GAMES,
+  ...ADDITIONAL_EDUCATIONAL_GAMES,
 ];
