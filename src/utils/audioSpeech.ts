@@ -404,8 +404,11 @@ export function useTurkishSpeech() {
         }).then(() => {
           setIsSpeaking(false);
         }).catch(() => {
+          // Native TTS can fail when the Android voice engine or Turkish voice data
+          // is unavailable. Try the existing server/device fallback chain instead
+          // of leaving the read-aloud button silent.
           setIsSpeaking(false);
-          setTtsWarning('Android ses motoru başlatılamadı. Cihaz ayarlarından Google Metin Okuma motorunu ve Türkçe ses paketini etkinleştirin.');
+          void playServerTts(cleanText, langOverride, rateOverride);
         });
         return;
       }
